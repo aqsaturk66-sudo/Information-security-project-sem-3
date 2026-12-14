@@ -82,7 +82,7 @@ authRouter.post('/register', async (req: Request, res: Response): Promise<void> 
       VALUES (?, ?, ?, ?, ?, ?)
     `);
     logEvent.run(
-      `evt_${Date.now()}`,
+      `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       userId,
       'USER_REGISTERED',
       req.ip || '127.0.0.1',
@@ -140,7 +140,7 @@ authRouter.post('/login', async (req: Request, res: Response): Promise<void> => 
         VALUES (?, ?, ?, ?, ?, ?)
       `);
       logEvent.run(
-        `evt_${Date.now()}`,
+        `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
         user.id,
         'LOGIN_FAILED',
         req.ip || '127.0.0.1',
@@ -158,7 +158,7 @@ authRouter.post('/login', async (req: Request, res: Response): Promise<void> => 
       VALUES (?, ?, ?, ?, ?, ?)
     `);
     logEvent.run(
-      `evt_${Date.now()}`,
+      `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       user.id,
       'LOGIN_SUCCESS',
       req.ip || '127.0.0.1',
@@ -224,7 +224,7 @@ authRouter.post('/verify-email', authenticateToken, (req: AuthRequest, res: Resp
       INSERT INTO security_events (id, user_id, event_type, ip_address, user_agent, timestamp)
       VALUES (?, ?, ?, ?, ?, ?)
     `).run(
-      `evt_${Date.now()}`,
+      `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       userId,
       'EMAIL_VERIFIED',
       req.ip || '127.0.0.1',
@@ -263,7 +263,7 @@ authRouter.post('/forgot-password', (req: Request, res: Response): void => {
         INSERT INTO security_events (id, user_id, event_type, ip_address, user_agent, timestamp)
         VALUES (?, ?, ?, ?, ?, ?)
       `).run(
-        `evt_${Date.now()}`,
+        `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
         user.id,
         'PASSWORD_RESET_REQUESTED',
         req.ip || '127.0.0.1',
@@ -316,7 +316,7 @@ authRouter.post('/reset-password', async (req: Request, res: Response): Promise<
       INSERT INTO security_events (id, user_id, event_type, ip_address, user_agent, timestamp)
       VALUES (?, ?, ?, ?, ?, ?)
     `).run(
-      `evt_${Date.now()}`,
+      `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       user.id,
       'PASSWORD_RESET_COMPLETED',
       req.ip || '127.0.0.1',

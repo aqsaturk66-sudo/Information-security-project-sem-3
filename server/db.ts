@@ -5,19 +5,46 @@
 
 import { DatabaseSync } from 'node:sqlite';
 import path from 'path';
-import fs from 'fs';
 import bcrypt from 'bcryptjs';
 
-const DB_FILE = path.resolve(process.cwd(), 'phishshield.db');
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 
-// Initialize SQLite connection
-export const db = new DatabaseSync(DB_FILE);
+function resolveDbFile(): string {
+  if (process.env.DB_PATH) {
+    return path.resolve(process.env.DB_PATH);
+  }
+  if (isServerless) {
+    return path.join('/tmp', 'phishshield.db');
+  }
+  return path.resolve(process.cwd(), 'phishshield.db');
+}
 
-// Set WAL mode and foreign keys for high performance & integrity
+function createDatabase(): { db: DatabaseSync; storageMode: string } {
+  const dbFile = resolveDbFile();
+  try {
+    const instance = new DatabaseSync(dbFile);
+    instance.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+    return {
+      db: instance,
+      storageMode: isServerless ? 'SQLite 3 (Serverless /tmp)' : 'SQLite 3 (ACID WAL)'
+    };
+  } catch (err) {
+    console.warn(`[PhishShield DB] Failed to open SQLite at ${dbFile}, falling back to in-memory SQLite:`, err);
+    const memoryInstance = new DatabaseSync(':memory:');
+    memoryInstance.exec('PRAGMA foreign_keys = ON;');
+    return {
+      db: memoryInstance,
+      storageMode: 'SQLite 3 (In-Memory Fallback)'
+    };
+  }
+}
+
+const dbInit = createDatabase();
+export const db = dbInit.db;
+export const dbStorageMode = dbInit.storageMode;
+
+// Ensure schema tables and indexes exist
 db.exec(`
-  PRAGMA journal_mode = WAL;
-  PRAGMA foreign_keys = ON;
-
   CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
     email TEXT UNIQUE NOT NULL,

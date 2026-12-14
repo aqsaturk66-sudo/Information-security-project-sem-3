@@ -107,7 +107,7 @@ scanRouter.delete('/scans/:id', authenticateToken, (req: AuthRequest, res: Respo
       INSERT INTO security_events (id, user_id, event_type, ip_address, user_agent, timestamp)
       VALUES (?, ?, ?, ?, ?, ?)
     `).run(
-      `evt_${Date.now()}`,
+      `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       userId,
       'SCAN_DELETED',
       req.ip || '127.0.0.1',
@@ -132,7 +132,7 @@ scanRouter.delete('/scans', authenticateToken, (req: AuthRequest, res: Response)
       INSERT INTO security_events (id, user_id, event_type, ip_address, user_agent, timestamp)
       VALUES (?, ?, ?, ?, ?, ?)
     `).run(
-      `evt_${Date.now()}`,
+      `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       userId,
       'ALL_SCANS_CLEARED',
       req.ip || '127.0.0.1',
@@ -309,7 +309,7 @@ scanRouter.put('/profile', authenticateToken, async (req: AuthRequest, res: Resp
         INSERT INTO security_events (id, user_id, event_type, ip_address, user_agent, timestamp)
         VALUES (?, ?, ?, ?, ?, ?)
       `).run(
-        `evt_${Date.now()}`,
+        `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
         userId,
         'PASSWORD_CHANGED',
         req.ip || '127.0.0.1',

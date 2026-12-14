@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.tsx';
 import { api } from '../services/api.ts';
 import { ScanRecord } from '../types/index.ts';
@@ -7,15 +8,12 @@ import { ConfirmModal } from '../components/ConfirmModal.tsx';
 import {
   History,
   Search,
-  Globe,
+  Link2,
   Mail,
   Trash2,
   RefreshCw,
-  Filter,
-  Calendar,
-  AlertTriangle,
   Download,
-  ExternalLink
+  Eye,
 } from 'lucide-react';
 
 export const ScanHistoryPage: React.FC = () => {
@@ -26,7 +24,6 @@ export const ScanHistoryPage: React.FC = () => {
   const [typeFilter, setTypeFilter] = useState<'all' | 'url' | 'email'>('all');
   const [riskFilter, setRiskFilter] = useState<'all' | 'LOW' | 'SUSPICIOUS' | 'HIGH'>('all');
 
-  // Modals state
   const [selectedScan, setSelectedScan] = useState<ScanRecord | null>(null);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -38,7 +35,7 @@ export const ScanHistoryPage: React.FC = () => {
       const data = await api.getScans({
         type: typeFilter,
         risk: riskFilter,
-        search: searchTerm
+        search: searchTerm,
       });
       setScans(data.scans || []);
     } catch (err) {
@@ -84,7 +81,8 @@ export const ScanHistoryPage: React.FC = () => {
   };
 
   const handleExportJson = () => {
-    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(scans, null, 2));
+    const dataStr =
+      'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(scans, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute('href', dataStr);
     downloadAnchor.setAttribute('download', `phishshield_scans_${Date.now()}.json`);
@@ -94,70 +92,68 @@ export const ScanHistoryPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in">
-      {/* Header & Global Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6 animate-fade-in">
+      {/* Forest Green Header */}
+      <section className="rounded-2xl bg-[#17251F] border border-[#2C4437] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-              <History className="w-5 h-5" />
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Scan Audit History
-            </h1>
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-[#B5C99A]">
+            <History className="w-4 h-4" />
+            <span>Isolated Audit Log · {user?.email}</span>
           </div>
-          <p className="text-sm text-slate-400">
-            Isolated personal security log for <strong className="text-slate-200">{user?.email}</strong>.
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#FCFBF8] tracking-tight">
+            Scan History & Threat Reports
+          </h1>
+          <p className="text-sm text-[#D5D8CE]">
+            Review, filter, export, or purge your historical URL and email threat evaluations.
           </p>
         </div>
 
         {scans.length > 0 && (
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
+              type="button"
               onClick={handleExportJson}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-mono font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-mono font-semibold text-[#FCFBF8] bg-[#21342A] hover:bg-[#2A4235] border border-[#3B5748] transition-colors"
             >
-              <Download className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Export All (JSON)</span>
+              <Download className="w-3.5 h-3.5 text-[#B5C99A]" />
+              <span>Export JSON</span>
             </button>
-
             <button
+              type="button"
               onClick={() => setConfirmClearOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:text-white hover:bg-red-600/80 border border-red-500/20 transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-[#F0A09A] bg-[#3A201E] hover:bg-[#4A2826] border border-[#B4433B]/45 transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Clear History</span>
             </button>
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Filter and Search Bar */}
-      <div className="p-4 rounded-2xl bg-[#0f172a] border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4">
-        {/* Search */}
-        <form onSubmit={handleSearchSubmit} className="relative w-full md:w-80">
-          <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+      {/* Soft White Search & Filter Bar */}
+      <section className="p-4 rounded-2xl bg-[#FCFBF8] border border-[#DDD8C8] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 shadow-xs">
+        <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#66756C] pointer-events-none" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search targets or keywords..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-black/50 border border-slate-700 text-slate-200 text-xs font-mono placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+            placeholder="Search domains, subjects, or targets..."
+            className="w-full pl-10 pr-4 py-2 rounded-lg bg-[#FFFFFF] border border-[#D4CFC0] text-[#17251F] text-xs font-mono placeholder:text-[#7E8C83] focus:outline-none focus:border-[#263B30]"
           />
         </form>
 
-        {/* Filters */}
-        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-          {/* Scan Type Filter */}
-          <div className="flex items-center gap-1.5 bg-black/40 p-1 rounded-xl border border-slate-800 text-xs">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1 bg-[#F2EFE6] p-1 rounded-lg border border-[#E2DDD0] text-xs">
             {(['all', 'url', 'email'] as const).map((t) => (
               <button
                 key={t}
+                type="button"
                 onClick={() => setTypeFilter(t)}
-                className={`px-3 py-1 rounded-lg uppercase font-mono font-semibold transition ${
+                className={`px-3 py-1 rounded-md uppercase font-mono font-semibold transition-colors ${
                   typeFilter === t
-                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#17251F] text-[#FCFBF8]'
+                    : 'text-[#4B5B51] hover:text-[#17251F]'
                 }`}
               >
                 {t}
@@ -165,16 +161,16 @@ export const ScanHistoryPage: React.FC = () => {
             ))}
           </div>
 
-          {/* Risk Level Filter */}
-          <div className="flex items-center gap-1.5 bg-black/40 p-1 rounded-xl border border-slate-800 text-xs">
+          <div className="flex items-center gap-1 bg-[#F2EFE6] p-1 rounded-lg border border-[#E2DDD0] text-xs">
             {(['all', 'LOW', 'SUSPICIOUS', 'HIGH'] as const).map((r) => (
               <button
                 key={r}
+                type="button"
                 onClick={() => setRiskFilter(r)}
-                className={`px-2.5 py-1 rounded-lg uppercase font-mono font-semibold transition ${
+                className={`px-2.5 py-1 rounded-md uppercase font-mono font-semibold transition-colors ${
                   riskFilter === r
-                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#17251F] text-[#FCFBF8]'
+                    : 'text-[#4B5B51] hover:text-[#17251F]'
                 }`}
               >
                 {r}
@@ -183,103 +179,117 @@ export const ScanHistoryPage: React.FC = () => {
           </div>
 
           <button
+            type="button"
             onClick={fetchScans}
-            className="p-2 text-slate-400 hover:text-white bg-slate-800 rounded-xl transition"
+            className="p-2 text-[#4B5B51] hover:text-[#17251F] bg-[#F5F3EC] border border-[#D8D3C2] rounded-lg transition-colors"
             title="Refresh Scan Log"
             aria-label="Refresh Scan Log"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
         </div>
-      </div>
+      </section>
 
-      {/* Scans Table / List */}
+      {/* Records Table */}
       {loading ? (
-        <div className="p-16 text-center space-y-3">
-          <RefreshCw className="w-8 h-8 text-cyan-400 animate-spin mx-auto" />
-          <p className="text-xs font-mono text-slate-400">Loading audit log...</p>
+        <div className="p-16 text-center space-y-3 rounded-2xl bg-[#FCFBF8] border border-[#DDD8C8]">
+          <RefreshCw className="w-7 h-7 text-[#264D32] animate-spin mx-auto" />
+          <p className="text-xs font-mono text-[#4B5B51]">Loading audit records...</p>
         </div>
       ) : scans.length === 0 ? (
-        <div className="p-12 rounded-3xl bg-[#0f172a] border border-slate-800 text-center space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center mx-auto">
-            <History className="w-8 h-8" />
+        <div className="p-12 rounded-2xl bg-[#FCFBF8] border border-[#DDD8C8] text-center space-y-4 shadow-xs">
+          <div className="w-14 h-14 rounded-xl bg-[#EFF4E8] border border-[#C8D8B8] text-[#264D32] flex items-center justify-center mx-auto">
+            <History className="w-7 h-7" />
           </div>
-          <h3 className="text-lg font-bold text-white">No Matching Scan Records</h3>
-          <p className="text-xs text-slate-400 max-w-sm mx-auto">
-            No scans match your current filter criteria or your history is currently empty.
+          <h2 className="text-lg font-bold text-[#17251F]">No Matching Scan Records</h2>
+          <p className="text-xs text-[#4B5B51] max-w-sm mx-auto">
+            No scans match your current filter criteria, or you have not yet saved an inspection.
           </p>
+          <div className="pt-1 flex items-center justify-center gap-3">
+            <Link
+              to="/analyzer/url"
+              className="px-4 py-2 rounded-lg bg-[#17251F] text-[#FCFBF8] font-semibold text-xs hover:bg-[#263B30] transition-colors"
+            >
+              Analyze a URL
+            </Link>
+            <Link
+              to="/analyzer/email"
+              className="px-4 py-2 rounded-lg border border-[#D8D3C2] bg-[#F5F3EC] text-[#17251F] text-xs font-semibold hover:bg-[#EAE6DA] transition-colors"
+            >
+              Analyze an Email
+            </Link>
+          </div>
         </div>
       ) : (
-        <div className="p-6 rounded-2xl bg-[#0f172a] border border-slate-800 overflow-hidden shadow-xl">
+        <section className="rounded-2xl bg-[#FCFBF8] border border-[#DDD8C8] overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-300">
-              <thead className="bg-slate-900/80 text-xs font-mono uppercase text-slate-400 border-b border-slate-800">
-                <tr>
-                  <th className="px-4 py-3">Type</th>
-                  <th className="px-4 py-3">Analyzed Target Summary</th>
-                  <th className="px-4 py-3">Risk Level</th>
-                  <th className="px-4 py-3">Score</th>
-                  <th className="px-4 py-3">Findings</th>
-                  <th className="px-4 py-3">Date</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-[#F2EFE6] text-[11px] font-mono uppercase tracking-wider text-[#4B5B51] border-b border-[#E5E1D5]">
+                  <th className="px-5 py-3.5">Vector</th>
+                  <th className="px-4 py-3.5">Analyzed Target</th>
+                  <th className="px-4 py-3.5">Verdict</th>
+                  <th className="px-4 py-3.5">Score</th>
+                  <th className="px-4 py-3.5">Indicators</th>
+                  <th className="px-4 py-3.5">Timestamp</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80">
+              <tbody className="divide-y divide-[#ECE8DD] text-sm">
                 {scans.map((scan) => {
                   const riskBadges = {
-                    HIGH: 'bg-red-500/10 text-red-400 border-red-500/20',
-                    SUSPICIOUS: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-                    LOW: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                    HIGH: 'bg-[#FBEEEC] text-[#9E2F2A] border-[#DFAAA4]',
+                    SUSPICIOUS: 'bg-[#FBF3E5] text-[#8E5A16] border-[#E8CA9B]',
+                    LOW: 'bg-[#EFF4E8] text-[#264D32] border-[#C8D8B8]',
                   };
 
                   return (
-                    <tr key={scan.id} className="hover:bg-slate-800/40 transition">
-                      <td className="px-4 py-3 font-mono text-xs">
-                        <span className="flex items-center gap-1.5">
+                    <tr key={scan.id} className="hover:bg-[#F5F3EC]/80 transition-colors">
+                      <td className="px-5 py-3.5 font-mono text-xs whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5 text-[#263B30] font-semibold uppercase">
                           {scan.scanType === 'url' ? (
-                            <Globe className="w-3.5 h-3.5 text-cyan-400" />
+                            <Link2 className="w-3.5 h-3.5 text-[#3E6B47]" />
                           ) : (
-                            <Mail className="w-3.5 h-3.5 text-blue-400" />
+                            <Mail className="w-3.5 h-3.5 text-[#8E5A16]" />
                           )}
-                          <span className="uppercase">{scan.scanType}</span>
+                          {scan.scanType}
                         </span>
                       </td>
-
-                      <td className="px-4 py-3 font-mono text-xs text-slate-200 max-w-xs md:max-w-md truncate">
+                      <td className="px-4 py-3.5 font-mono text-xs text-[#17251F] max-w-xs md:max-w-md truncate">
                         {scan.inputSummary}
                       </td>
-
-                      <td className="px-4 py-3">
-                        <span className={`px-2 py-0.5 rounded text-xs font-semibold border ${riskBadges[scan.riskLevel]}`}>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded text-[11px] font-mono font-semibold border ${riskBadges[scan.riskLevel]}`}
+                        >
                           {scan.riskLevel}
                         </span>
                       </td>
-
-                      <td className="px-4 py-3 font-mono text-xs font-bold text-white">
+                      <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#17251F] tabular-nums whitespace-nowrap">
                         {scan.riskScore}/100
                       </td>
-
-                      <td className="px-4 py-3 text-xs text-slate-400 font-mono">
+                      <td className="px-4 py-3.5 text-xs text-[#4B5B51] font-mono tabular-nums whitespace-nowrap">
                         {scan.findings.length} flagged
                       </td>
-
-                      <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">
+                      <td className="px-4 py-3.5 text-xs text-[#4B5B51] font-mono whitespace-nowrap">
                         {new Date(scan.createdAt).toLocaleString()}
                       </td>
-
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-2">
+                      <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
                           <button
+                            type="button"
                             onClick={() => handleOpenDetail(scan)}
-                            className="px-2.5 py-1 text-xs font-medium text-cyan-400 hover:text-cyan-300 hover:bg-cyan-500/10 rounded-lg transition"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#D8D3C2] bg-[#F5F3EC] hover:border-[#263B30] hover:bg-[#EAE6DA] text-xs font-semibold text-[#17251F] transition-colors"
                           >
-                            Inspect
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>Inspect</span>
                           </button>
                           <button
+                            type="button"
                             onClick={() => setDeleteId(scan.id)}
-                            className="p-1.5 text-slate-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition"
-                            title="Delete this record"
-                            aria-label="Delete this record"
+                            className="p-1.5 text-[#7A887E] hover:text-[#9E2F2A] hover:bg-[#FBEEEC] rounded-md transition-colors"
+                            title="Delete record"
+                            aria-label="Delete record"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -291,21 +301,18 @@ export const ScanHistoryPage: React.FC = () => {
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Detail Modal */}
       <ScanDetailModal
         scan={selectedScan}
         isOpen={detailModalOpen}
         onClose={() => setDetailModalOpen(false)}
         onDelete={(id) => {
           setDeleteId(id);
-          confirmDeleteSingle();
         }}
       />
 
-      {/* Delete Single Record Confirmation */}
       <ConfirmModal
         isOpen={Boolean(deleteId)}
         title="Delete Scan Record"
@@ -316,7 +323,6 @@ export const ScanHistoryPage: React.FC = () => {
         onCancel={() => setDeleteId(null)}
       />
 
-      {/* Clear All Confirmation */}
       <ConfirmModal
         isOpen={confirmClearOpen}
         title="Clear Entire Scan History"

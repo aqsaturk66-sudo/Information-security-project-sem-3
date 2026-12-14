@@ -1,6 +1,5 @@
 import React from 'react';
 import { RiskLevel } from '../types/index.ts';
-import { ShieldCheck, AlertTriangle, ShieldAlert } from 'lucide-react';
 
 interface RiskMeterProps {
   score: number;
@@ -9,91 +8,89 @@ interface RiskMeterProps {
 }
 
 export const RiskMeter: React.FC<RiskMeterProps> = ({ score, riskLevel, size = 'md' }) => {
-  const clampedScore = Math.min(100, Math.max(0, score));
-
-  // Determine colors based on risk level
-  let strokeColor = '#10b981'; // green
-  let textColor = 'text-emerald-400';
-  let bgColor = 'bg-emerald-500/10 border-emerald-500/30';
-  let Icon = ShieldCheck;
-  let label = 'Low Risk';
-
-  if (riskLevel === 'HIGH' || clampedScore >= 60) {
-    strokeColor = '#ef4444'; // red
-    textColor = 'text-red-400';
-    bgColor = 'bg-red-500/10 border-red-500/30';
-    Icon = ShieldAlert;
-    label = 'High Risk';
-  } else if (riskLevel === 'SUSPICIOUS' || clampedScore >= 25) {
-    strokeColor = '#f59e0b'; // amber
-    textColor = 'text-amber-400';
-    bgColor = 'bg-amber-500/10 border-amber-500/30';
-    Icon = AlertTriangle;
-    label = 'Suspicious';
-  }
-
-  const radius = size === 'lg' ? 44 : size === 'md' ? 36 : 28;
-  const strokeWidth = size === 'lg' ? 8 : size === 'md' ? 6 : 5;
+  const clamped = Math.max(0, Math.min(100, Math.round(score)));
+  const radius = size === 'sm' ? 38 : size === 'lg' ? 68 : 54;
+  const strokeWidth = size === 'sm' ? 6 : size === 'lg' ? 9 : 8;
   const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (clampedScore / 100) * circumference;
-  const viewBoxSize = (radius + strokeWidth) * 2;
+  const arcFraction = 0.75;
+  const arcLength = circumference * arcFraction;
+  const filledLength = arcLength * (clamped / 100);
+  const svgSize = (radius + strokeWidth) * 2 + 8;
+  const center = svgSize / 2;
+
+  const palette =
+    riskLevel === 'HIGH'
+      ? {
+          stroke: '#B4433B',
+          text: 'text-[#9E2F2A]',
+          label: 'Malicious / High Risk',
+          border: 'border-[#D99B94]',
+          bg: 'bg-[#FBEEEC]',
+        }
+      : riskLevel === 'SUSPICIOUS'
+        ? {
+            stroke: '#D99B50',
+            text: 'text-[#8E5A16]',
+            label: 'Suspicious Risk',
+            border: 'border-[#D99B50]/60',
+            bg: 'bg-[#FBF3E5]',
+          }
+        : {
+            stroke: '#3E6B47',
+            text: 'text-[#264D32]',
+            label: 'Verified Low Risk',
+            border: 'border-[#B5C99A]',
+            bg: 'bg-[#EFF4E8]',
+          };
 
   return (
-    <div className="flex items-center gap-4">
-      {/* Radial Gauge */}
-      <div className="relative flex items-center justify-center">
-        <svg
-          width={viewBoxSize}
-          height={viewBoxSize}
-          className="transform -rotate-90"
-        >
-          {/* Background circle */}
+    <div className="flex flex-col items-center justify-center select-none">
+      <div className="relative" style={{ width: svgSize, height: svgSize }}>
+        <svg width={svgSize} height={svgSize} viewBox={`0 0 ${svgSize} ${svgSize}`}>
           <circle
-            cx={radius + strokeWidth}
-            cy={radius + strokeWidth}
+            cx={center}
+            cy={center}
             r={radius}
-            stroke="#1e293b"
+            fill="none"
+            stroke="#E2DDD0"
             strokeWidth={strokeWidth}
-            fill="transparent"
-          />
-          {/* Progress circle */}
-          <circle
-            cx={radius + strokeWidth}
-            cy={radius + strokeWidth}
-            r={radius}
-            stroke={strokeColor}
-            strokeWidth={strokeWidth}
-            strokeDasharray={circumference}
-            strokeDashoffset={strokeDashoffset}
+            strokeDasharray={`${arcLength} ${circumference}`}
             strokeLinecap="round"
-            fill="transparent"
+            transform={`rotate(135 ${center} ${center})`}
+          />
+          <circle
+            cx={center}
+            cy={center}
+            r={radius}
+            fill="none"
+            stroke={palette.stroke}
+            strokeWidth={strokeWidth}
+            strokeDasharray={`${filledLength} ${circumference}`}
+            strokeLinecap="round"
+            transform={`rotate(135 ${center} ${center})`}
             className="transition-all duration-700 ease-out"
           />
         </svg>
 
-        {/* Center score */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className={`font-mono font-bold ${size === 'lg' ? 'text-2xl' : size === 'md' ? 'text-xl' : 'text-sm'} text-white`}>
-            {clampedScore}
+        <div className="absolute inset-0 flex flex-col items-center justify-center pt-1">
+          <span
+            className={`font-bold font-mono tabular-nums tracking-tight ${palette.text} ${
+              size === 'sm' ? 'text-xl' : size === 'lg' ? 'text-4xl' : 'text-3xl'
+            }`}
+          >
+            {clamped}
           </span>
-          <span className="text-[10px] uppercase font-mono text-slate-400">/ 100</span>
+          <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#5C6B62]">
+            / 100 Risk
+          </span>
         </div>
       </div>
 
-      {/* Label and description */}
-      <div>
-        <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${bgColor} ${textColor}`}>
-          <Icon className="w-3.5 h-3.5" />
-          <span>{label}</span>
-        </div>
-        <p className="text-xs text-slate-400 mt-1">
-          {riskLevel === 'HIGH'
-            ? 'Severe threat indicators identified. Do not interact.'
-            : riskLevel === 'SUSPICIOUS'
-            ? 'Anomalies detected. Exercise heightened vigilance.'
-            : 'No high-severity signatures detected.'}
-        </p>
-      </div>
+      <span
+        className={`mt-1 px-2.5 py-1 rounded-md border text-[11px] font-mono font-semibold uppercase tracking-wider ${palette.bg} ${palette.border} ${palette.text}`}
+      >
+        {palette.label}
+      </span>
     </div>
   );
 };

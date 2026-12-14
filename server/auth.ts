@@ -8,7 +8,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'phishshield_super_secure_jwt_secret_key_2026';
+const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 const TOKEN_EXPIRY = '7d';
 
 export interface AuthenticatedUser {
@@ -141,4 +141,22 @@ export function authenticateToken(req: AuthRequest, res: Response, next: NextFun
       code: 'AUTH_TOKEN_INVALID'
     });
   }
+}
+
+/**
+ * Express Middleware: Optional Bearer Token Extraction
+ * Attaches req.user when a valid Bearer token is present, otherwise proceeds anonymously.
+ */
+export function optionalAuth(req: AuthRequest, _res: Response, next: NextFunction): void {
+  const authHeader = req.headers['authorization'];
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET) as AuthenticatedUser;
+      req.user = decoded;
+    } catch {
+      // Ignore invalid or expired optional token for public analysis routes
+    }
+  }
+  next();
 }

@@ -1,18 +1,79 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 @layer base {
+  :root {
+    color-scheme: light;
+    --forest-950: #17251F;
+    --forest-800: #263B30;
+    --sage-400: #B5C99A;
+    --ivory-200: #E8E5D9;
+    --ivory-100: #F5F3EC;
+    --amber-500: #D99B50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #F5F3EC;
+  }
+
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #F5F3EC;
+    color: #17251F;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
   }
-  code, pre, .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+
+  ::selection {
+    background-color: rgba(181, 201, 154, 0.45);
+    color: #17251F;
   }
+}
+
+/* Refined neutral scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #E8E5D9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #A9B59F;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6E826F;
+}
+
+/* Subtle architectural grid for dark forest sections */
+.forest-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(181, 201, 154, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(181, 201, 154, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.ivory-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(23, 37, 31, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 37, 31, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
@@ -20,6 +81,30 @@
   }
 }
 
+@keyframes scanBeam {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
 .animate-fade-in {
-  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-scan-beam {
+  animation: scanBeam 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-scan-beam {
+    animation: none !important;
+  }
 }

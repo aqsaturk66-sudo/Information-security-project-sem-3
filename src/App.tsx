@@ -28,7 +28,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 
   if (isLoading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center text-slate-400 font-mono text-xs">
+      <div className="min-h-[60vh] flex items-center justify-center text-[#4F6156] font-mono text-xs">
         Loading session credentials...
       </div>
     );
@@ -45,7 +45,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="min-h-screen flex flex-col bg-[#0a0f1d] text-slate-100 font-sans selection:bg-cyan-500/25 selection:text-cyan-200">
+        <div className="min-h-screen flex flex-col bg-[#F5F3EC] text-[#17251F] font-sans selection:bg-[#B5C99A]/45 selection:text-[#17251F]">
           <Navbar />
           <main className="flex-1">
             <Routes>

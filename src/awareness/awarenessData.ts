@@ -197,5 +197,28 @@ export const AWARENESS_ARTICLES: AwarenessArticle[] = [
       'Scan the endpoint with updated antivirus/EDR software if files were downloaded.',
       'Monitor financial statements and credit reports for suspicious unauthorized activities.'
     ]
+  },
+  {
+    id: 'guide-online-privacy-hygiene',
+    title: 'Online Privacy & Digital Footprint Minimization: Reducing Phishing Exposure',
+    category: 'Online Privacy',
+    readTimeMinutes: 5,
+    summary: 'Learn how attackers harvest exposed personal metadata from public profiles and data brokers to craft convincing spear-phishing pretexts, and how to harden your browser privacy.',
+    content: [
+      'Highly persuasive spear-phishing rarely relies on luck. Attackers aggregate publicly exposed email addresses, job titles, phone numbers, and past breach records to construct messages that appear intimately familiar with your work or banking relationships.',
+      'Principle 1: Minimize Public Metadata Exposure. Audit social media, professional directories, and public repositories for unnecessary details such as personal phone numbers, travel schedules, or internal IT vendor tools.',
+      'Principle 2: Compartmentalize Email Identities. Use distinct email aliases for financial institutions, everyday retail accounts, and public newsletters. If a retail database is breached, attackers cannot immediately correlate that address with your primary banking identity.',
+      'Principle 3: Browser & Tracking Hardening. Keep browsers updated automatically, disable unnecessary third-party tracking cookies, restrict browser extensions strictly to audited publishers, and avoid authenticating into sensitive accounts over untrusted public Wi-Fi without an encrypted VPN tunnel.'
+    ],
+    keyTakeaways: [
+      'Reducing your public digital footprint directly starves spear-phishers of reconnaissance material.',
+      'Email aliasing isolates third-party breaches from critical financial and identity accounts.',
+      'Browser extensions often request broad page-reading permissions and must be minimized.'
+    ],
+    actionChecklist: [
+      'Audit and remove unused browser extensions and third-party OAuth app grants.',
+      'Separate personal, financial, and public-facing email addresses or use masked aliases.',
+      'Enable automatic security updates across browsers, operating systems, and mobile devices.'
+    ]
   }
 ];

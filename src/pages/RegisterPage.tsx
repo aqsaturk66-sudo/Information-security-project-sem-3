@@ -1,7 +1,19 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.tsx';
-import { Shield, Eye, EyeOff, Lock, Mail, User, AlertTriangle, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { VISUAL_ASSETS } from '../lib/visualAssets.ts';
+import { CyberImage } from '../components/CyberImage.tsx';
+import {
+  Shield,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  User,
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+} from 'lucide-react';
 
 export const RegisterPage: React.FC = () => {
   const { register } = useAuth();
@@ -16,13 +28,12 @@ export const RegisterPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Password Strength Evaluation
   const checks = {
     length: password.length >= 8,
     hasUpper: /[A-Z]/.test(password),
     hasLower: /[a-z]/.test(password),
     hasNumber: /[0-9]/.test(password),
-    hasSpecial: /[^A-Za-z0-9]/.test(password)
+    hasSpecial: /[^A-Za-z0-9]/.test(password),
   };
 
   const strengthCount = Object.values(checks).filter(Boolean).length;
@@ -54,7 +65,7 @@ export const RegisterPage: React.FC = () => {
         email: email.trim(),
         password,
         confirmPassword,
-        termsAccepted
+        termsAccepted,
       });
       navigate('/dashboard');
     } catch (err: any) {
@@ -65,174 +76,219 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center px-4 py-12 animate-fade-in">
-      <div className="w-full max-w-lg bg-[#0f172a] border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
-        {/* Header */}
-        <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center mx-auto">
-            <Shield className="w-6 h-6" />
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 animate-fade-in">
+      <div className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden border border-[#DDD8C8] bg-[#FCFBF8] shadow-xl">
+        {/* Left Forest Green Visual Panel */}
+        <div className="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-8 border-r border-[#2C4437] bg-[#17251F]">
+          <div className="absolute inset-0 pointer-events-none">
+            <CyberImage
+              src={VISUAL_ASSETS.secureVaultAccess}
+              alt="Secure enterprise identity vault"
+              className="w-full h-full"
+              imgClassName="w-full h-full object-cover opacity-35"
+              overlayClassName="bg-gradient-to-t from-[#17251F] via-[#17251F]/80 to-[#17251F]/55"
+            />
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Create PhishShield Account</h1>
-          <p className="text-xs text-slate-400">
-            Set up your persistent security dashboard and personal scan telemetry
-          </p>
+
+          <div className="relative space-y-2.5">
+            <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-[#B5C99A]">
+              <Shield className="w-4 h-4" />
+              <span>Analyst Onboarding</span>
+            </div>
+            <h2 className="text-2xl font-bold text-[#FCFBF8] leading-tight">
+              Deploy Your Personal PhishShield Workspace
+            </h2>
+          </div>
+
+          <div className="relative space-y-3 pt-10">
+            {[
+              'Retain and filter URL & email inspection logs',
+              'Track personal risk telemetry on your dashboard',
+              'Export structured JSON threat reports anytime',
+            ].map((point) => (
+              <div key={point} className="flex items-center gap-2.5 text-xs text-[#E8E5D9]">
+                <CheckCircle2 className="w-4 h-4 text-[#B5C99A] shrink-0" />
+                <span>{point}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* Error Alert */}
-        {errorMsg && (
-          <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center gap-2.5">
-            <AlertTriangle className="w-4 h-4 shrink-0 text-red-400" />
-            <span>{errorMsg}</span>
-          </div>
-        )}
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Full Name */}
-          <div className="space-y-1">
-            <label className="block text-xs font-mono uppercase tracking-wider text-slate-300">
-              Full Name
-            </label>
-            <div className="relative">
-              <User className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
-              <input
-                type="text"
-                required
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="e.g. Alex Mercer"
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-black/50 border border-slate-700 focus:border-cyan-400 text-slate-100 text-sm placeholder:text-slate-500 focus:outline-none transition"
-              />
+        {/* Right Form Panel */}
+        <div className="lg:col-span-7 p-7 sm:p-10 space-y-5">
+          <div className="space-y-1.5">
+            <div className="text-xs font-mono uppercase tracking-[0.14em] text-[#264D32] font-semibold">
+              Account Registration
             </div>
+            <h1 className="text-2xl font-bold text-[#17251F] tracking-tight">
+              Create PhishShield Account
+            </h1>
+            <p className="text-xs sm:text-sm text-[#4B5B51]">
+              Configure your credentials with strong password entropy enforcement.
+            </p>
           </div>
 
-          {/* Email */}
-          <div className="space-y-1">
-            <label className="block text-xs font-mono uppercase tracking-wider text-slate-300">
-              Email Address
-            </label>
-            <div className="relative">
-              <Mail className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="analyst@domain.com"
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-black/50 border border-slate-700 focus:border-cyan-400 text-slate-100 text-sm font-mono placeholder:text-slate-500 focus:outline-none transition"
-              />
+          {errorMsg && (
+            <div className="p-3.5 rounded-xl bg-[#FBEEEC] border border-[#DFAAA4] text-[#9E2F2A] text-xs font-medium flex items-center gap-2.5">
+              <AlertTriangle className="w-4 h-4 shrink-0 text-[#B4433B]" />
+              <span>{errorMsg}</span>
             </div>
-          </div>
+          )}
 
-          {/* Password & Confirm */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1">
-              <label className="block text-xs font-mono uppercase tracking-wider text-slate-300">
-                Password
+              <label className="block text-xs font-mono uppercase tracking-wider text-[#4B5B51] font-semibold">
+                Full Name
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
+                <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#66756C]" />
                 <input
-                  type={showPassword ? 'text' : 'password'}
+                  type="text"
                   required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Min 8 characters"
-                  className="w-full pl-10 pr-8 py-2 rounded-xl bg-black/50 border border-slate-700 focus:border-cyan-400 text-slate-100 text-sm font-mono placeholder:text-slate-500 focus:outline-none transition"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  placeholder="e.g. Alex Mercer"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#D4CFC0] focus:border-[#263B30] text-[#17251F] text-sm placeholder:text-[#7E8C83] focus:outline-none transition-colors"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-200"
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs font-mono uppercase tracking-wider text-[#4B5B51] font-semibold">
+                Email Address
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#66756C]" />
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="analyst@domain.com"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#D4CFC0] focus:border-[#263B30] text-[#17251F] text-sm font-mono placeholder:text-[#7E8C83] focus:outline-none transition-colors"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#4B5B51] font-semibold">
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#66756C]" />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Min 8 characters"
+                    className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#D4CFC0] focus:border-[#263B30] text-[#17251F] text-sm font-mono placeholder:text-[#7E8C83] focus:outline-none transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#66756C] hover:text-[#17251F]"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#4B5B51] font-semibold">
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#66756C]" />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Confirm password"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#D4CFC0] focus:border-[#263B30] text-[#17251F] text-sm font-mono placeholder:text-[#7E8C83] focus:outline-none transition-colors"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Password Strength Meter */}
+            <div className="p-3.5 rounded-xl bg-[#F5F3EC] border border-[#E2DDD0] space-y-2.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-mono text-[#4B5B51] font-semibold">Password Entropy</span>
+                <span
+                  className={`font-mono font-bold ${
+                    strengthCount >= 4
+                      ? 'text-[#264D32]'
+                      : strengthCount >= 3
+                        ? 'text-[#8E5A16]'
+                        : 'text-[#9E2F2A]'
+                  }`}
                 >
-                  {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5 text-slate-400" />}
-                </button>
+                  {strengthCount >= 4 ? 'Strong' : strengthCount >= 3 ? 'Moderate' : 'Weak'}
+                </span>
               </div>
-            </div>
 
-            <div className="space-y-1">
-              <label className="block text-xs font-mono uppercase tracking-wider text-slate-300">
-                Confirm Password
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Confirm password"
-                  className="w-full pl-10 pr-4 py-2 rounded-xl bg-black/50 border border-slate-700 focus:border-cyan-400 text-slate-100 text-sm font-mono placeholder:text-slate-500 focus:outline-none transition"
+              <div className="h-1.5 w-full bg-[#E2DDD0] rounded-full overflow-hidden">
+                <div
+                  className={`h-full transition-all duration-300 ${
+                    strengthPercentage >= 80
+                      ? 'bg-[#3E6B47]'
+                      : strengthPercentage >= 60
+                        ? 'bg-[#D99B50]'
+                        : 'bg-[#B4433B]'
+                  }`}
+                  style={{ width: `${strengthPercentage}%` }}
                 />
               </div>
-            </div>
-          </div>
 
-          {/* Password Strength Checklist Meter */}
-          <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-mono text-slate-400">Password Entropy:</span>
-              <span className={`font-mono font-bold ${strengthCount >= 4 ? 'text-emerald-400' : strengthCount >= 3 ? 'text-amber-400' : 'text-red-400'}`}>
-                {strengthCount >= 4 ? 'Strong' : strengthCount >= 3 ? 'Moderate' : 'Weak'}
-              </span>
+              <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono">
+                <div className={`flex items-center gap-1.5 ${checks.length ? 'text-[#264D32] font-semibold' : 'text-[#7A887E]'}`}>
+                  <span>{checks.length ? '✓' : '○'}</span> At least 8 characters
+                </div>
+                <div className={`flex items-center gap-1.5 ${checks.hasUpper ? 'text-[#264D32] font-semibold' : 'text-[#7A887E]'}`}>
+                  <span>{checks.hasUpper ? '✓' : '○'}</span> 1 uppercase (A-Z)
+                </div>
+                <div className={`flex items-center gap-1.5 ${checks.hasLower ? 'text-[#264D32] font-semibold' : 'text-[#7A887E]'}`}>
+                  <span>{checks.hasLower ? '✓' : '○'}</span> 1 lowercase (a-z)
+                </div>
+                <div className={`flex items-center gap-1.5 ${checks.hasNumber ? 'text-[#264D32] font-semibold' : 'text-[#7A887E]'}`}>
+                  <span>{checks.hasNumber ? '✓' : '○'}</span> 1 number (0-9)
+                </div>
+              </div>
             </div>
 
-            {/* Progress bar */}
-            <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-              <div
-                className={`h-full transition-all duration-300 ${
-                  strengthPercentage >= 80 ? 'bg-emerald-400' : strengthPercentage >= 60 ? 'bg-amber-400' : 'bg-red-400'
-                }`}
-                style={{ width: `${strengthPercentage}%` }}
+            <label className="flex items-start gap-2.5 text-xs text-[#35453C] cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                required
+                checked={termsAccepted}
+                onChange={(e) => setTermsAccepted(e.target.checked)}
+                className="mt-0.5 rounded border-[#B5B09E] accent-[#17251F]"
               />
-            </div>
+              <span>
+                I agree to the <strong className="text-[#17251F]">Terms of Service</strong> and acknowledge that PhishShield provides heuristic threat assessments rather than absolute guarantees.
+              </span>
+            </label>
 
-            {/* Criteria chips */}
-            <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono">
-              <div className={`flex items-center gap-1.5 ${checks.length ? 'text-emerald-400' : 'text-slate-500'}`}>
-                <span>{checks.length ? '✓' : '○'}</span> At least 8 characters
-              </div>
-              <div className={`flex items-center gap-1.5 ${checks.hasUpper ? 'text-emerald-400' : 'text-slate-500'}`}>
-                <span>{checks.hasUpper ? '✓' : '○'}</span> 1 uppercase (A-Z)
-              </div>
-              <div className={`flex items-center gap-1.5 ${checks.hasLower ? 'text-emerald-400' : 'text-slate-500'}`}>
-                <span>{checks.hasLower ? '✓' : '○'}</span> 1 lowercase (a-z)
-              </div>
-              <div className={`flex items-center gap-1.5 ${checks.hasNumber ? 'text-emerald-400' : 'text-slate-500'}`}>
-                <span>{checks.hasNumber ? '✓' : '○'}</span> 1 number (0-9)
-              </div>
-            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 rounded-xl font-semibold text-[#FCFBF8] bg-[#17251F] hover:bg-[#263B30] transition-colors flex items-center justify-center gap-2 text-sm disabled:opacity-50"
+            >
+              <span>{loading ? 'Registering Account...' : 'Create Account'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </form>
+
+          <div className="pt-4 border-t border-[#E5E1D5] text-center text-xs text-[#4B5B51]">
+            Already have an account?{' '}
+            <Link to="/login" className="text-[#264D32] hover:text-[#17251F] font-semibold">
+              Sign In
+            </Link>
           </div>
-
-          {/* Terms Acceptance */}
-          <label className="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer pt-1">
-            <input
-              type="checkbox"
-              required
-              checked={termsAccepted}
-              onChange={(e) => setTermsAccepted(e.target.checked)}
-              className="mt-0.5 rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0"
-            />
-            <span>
-              I agree to the <strong>Terms of Service</strong> and acknowledge that PhishShield provides heuristic threat assessments rather than absolute guarantees.
-            </span>
-          </label>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-xl font-semibold text-slate-950 bg-cyan-400 hover:bg-cyan-300 transition shadow-md shadow-cyan-500/20 flex items-center justify-center gap-2 text-sm disabled:opacity-50 mt-2"
-          >
-            <span>{loading ? 'Registering Account...' : 'Create Account'}</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </form>
-
-        <div className="pt-4 border-t border-slate-800 text-center text-xs text-slate-400">
-          Already have an account?{' '}
-          <Link to="/login" className="text-cyan-400 hover:underline font-semibold">
-            Sign In
-          </Link>
         </div>
       </div>
     </div>

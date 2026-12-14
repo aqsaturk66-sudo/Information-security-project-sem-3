@@ -3,241 +3,217 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.tsx';
 import {
   Shield,
-  Search,
+  LayoutDashboard,
+  Link2,
   Mail,
   BookOpen,
   History,
-  ShieldCheck,
-  AlertCircle,
-  User,
-  LogOut,
   Menu,
   X,
-  FileCode,
-  LayoutDashboard
+  LogOut,
+  User as UserIcon,
+  ShieldAlert,
+  ShieldCheck,
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
-  const { user, isAuthenticated, logout, verifyEmail } = useAuth();
+  const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [verifying, setVerifying] = useState(false);
 
-  const isActive = (path: string) => location.pathname === path;
-
-  const handleLogout = () => {
-    logout();
-    navigate('/');
+  const handleLogout = async () => {
+    await logout();
     setMobileMenuOpen(false);
+    navigate('/');
   };
 
-  const handleVerifyEmail = async () => {
-    setVerifying(true);
-    try {
-      await verifyEmail();
-    } finally {
-      setVerifying(false);
-    }
-  };
-
-  const navLinks = [
-    { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, authRequired: true },
-    { label: 'URL Analyzer', path: '/analyzer/url', icon: Search },
+  const navItems = [
+    ...(user ? [{ label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard }] : []),
+    { label: 'URL Analyzer', path: '/analyzer/url', icon: Link2 },
     { label: 'Email Analyzer', path: '/analyzer/email', icon: Mail },
-    { label: 'Threat Directory', path: '/threats', icon: BookOpen },
-    { label: 'Awareness Center', path: '/awareness', icon: ShieldCheck },
-    { label: 'Scan History', path: '/history', icon: History, authRequired: true },
-    { label: 'Security Tests', path: '/security-tests', icon: FileCode }
+    { label: 'Threat Directory', path: '/threats', icon: ShieldAlert },
+    { label: 'Awareness', path: '/awareness', icon: BookOpen },
+    { label: 'Security Tests', path: '/security-tests', icon: ShieldCheck },
+    ...(user ? [{ label: 'History', path: '/history', icon: History }] : []),
   ];
 
-  return (
-    <>
-      {/* Unverified Email Warning Banner */}
-      {isAuthenticated && user && !user.emailVerified && (
-        <div className="bg-amber-500/15 border-b border-amber-500/30 px-4 py-2 text-xs text-amber-300 flex items-center justify-between z-50">
-          <div className="flex items-center gap-2 mx-auto">
-            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
-            <span>
-              Your email (<strong>{user.email}</strong>) is not verified yet. Verify your address to secure full account recovery capabilities.
-            </span>
-            <button
-              onClick={handleVerifyEmail}
-              disabled={verifying}
-              className="ml-2 underline hover:text-amber-100 font-semibold cursor-pointer disabled:opacity-50"
-            >
-              {verifying ? 'Verifying...' : 'Verify Now (1-Click)'}
-            </button>
-          </div>
-        </div>
-      )}
+  const isActive = (path: string) => {
+    if (path === '/') return location.pathname === '/';
+    return location.pathname === path || location.pathname.startsWith(`${path}/`);
+  };
 
-      <header className="sticky top-0 z-40 bg-[#0a0f1d]/90 backdrop-blur-md border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          {/* Logo */}
+  return (
+    <header className="sticky top-0 z-50 border-b border-[#2C4437] bg-[#17251F]/95 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between gap-3">
+          {/* Brand */}
           <Link
-            to={isAuthenticated ? '/dashboard' : '/'}
-            className="flex items-center gap-3 group"
+            to="/"
+            className="flex items-center gap-2.5 shrink-0 group focus:outline-none"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition">
-              <Shield className="w-5 h-5 text-slate-950 stroke-[2.5]" />
+            <div className="w-8 h-8 rounded-lg bg-[#263B30] border border-[#B5C99A]/40 flex items-center justify-center group-hover:border-[#B5C99A] transition-colors">
+              <Shield className="w-4 h-4 text-[#B5C99A]" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-lg tracking-tight text-white font-mono">
-                  Phish<span className="text-cyan-400">Shield</span>
-                </span>
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                  v2.4
-                </span>
-              </div>
-              <p className="text-[10px] text-slate-400 hidden sm:block">Intelligent Cyber Threat Engine</p>
+            <div className="flex flex-col leading-none">
+              <span className="text-[15px] font-bold tracking-tight text-[#F5F3EC]">
+                Phish<span className="text-[#B5C99A]">Shield</span>
+              </span>
+              <span className="text-[9px] font-mono uppercase tracking-[0.18em] text-[#A4B4A7] mt-0.5">
+                Threat Engine v2.4
+              </span>
             </div>
           </Link>
 
-          {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-1">
-            {navLinks.map((link) => {
-              if (link.authRequired && !isAuthenticated) return null;
-              const Icon = link.icon;
-              const active = isActive(link.path);
+          {/* Desktop Navigation */}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden lg:flex items-center gap-1 min-w-0"
+          >
+            {navItems.map((item) => {
+              const active = isActive(item.path);
               return (
                 <Link
-                  key={link.path}
-                  to={link.path}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition ${
+                  key={item.path}
+                  to={item.path}
+                  className={`relative px-2.5 xl:px-3 py-2 text-[13px] font-medium whitespace-nowrap shrink-0 rounded-md transition-colors ${
                     active
-                      ? 'bg-cyan-500/10 text-cyan-300 border border-cyan-500/20'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                      ? 'text-[#B5C99A] bg-[#263B30]'
+                      : 'text-[#E8E5D9]/85 hover:text-[#FFFFFF] hover:bg-[#263B30]/70'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
-                  <span>{link.label}</span>
+                  {item.label}
+                  {active && (
+                    <span className="absolute inset-x-2.5 -bottom-[13px] h-[2px] bg-[#B5C99A]" />
+                  )}
                 </Link>
               );
             })}
           </nav>
 
-          {/* Auth Controls */}
-          <div className="hidden lg:flex items-center gap-3">
-            {isAuthenticated && user ? (
-              <div className="flex items-center gap-3">
+          {/* Desktop Auth Controls */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
+            {user ? (
+              <>
                 <Link
                   to="/profile"
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/70 border border-slate-700/80 hover:border-cyan-500/40 text-slate-200 text-sm transition"
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                    isActive('/profile')
+                      ? 'bg-[#263B30] border-[#B5C99A]/60 text-[#F5F3EC]'
+                      : 'bg-[#1F3128] border-[#324D3F] text-[#E8E5D9] hover:border-[#B5C99A]/50 hover:text-white'
+                  }`}
                 >
-                  <div className="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xs font-bold font-mono">
-                    {user.displayName.charAt(0).toUpperCase()}
-                  </div>
-                  <span className="max-w-[120px] truncate">{user.displayName}</span>
-                  {user.emailVerified ? (
-                    <span title="Email Verified" className="text-emerald-400">✓</span>
-                  ) : (
-                    <span title="Unverified Email" className="text-amber-400 text-xs">!</span>
-                  )}
+                  <UserIcon className="w-3.5 h-3.5 text-[#B5C99A] shrink-0" />
+                  <span className="max-w-[115px] truncate">{user.displayName}</span>
                 </Link>
                 <button
+                  type="button"
                   onClick={handleLogout}
-                  className="p-2 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg border border-transparent hover:border-red-500/20 transition"
                   title="Sign Out"
-                  aria-label="Sign Out"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#324D3F] bg-[#1F3128] text-[#C8D1C6] hover:text-[#F2B5AE] hover:border-[#C26962]/60 transition-colors text-[13px] whitespace-nowrap shrink-0"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span className="hidden xl:inline">Sign Out</span>
                 </button>
-              </div>
+              </>
             ) : (
-              <div className="flex items-center gap-2">
+              <>
                 <Link
                   to="/login"
-                  className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 rounded-lg transition"
+                  className="px-3.5 py-1.5 text-[13px] font-medium text-[#E8E5D9] hover:text-white transition-colors whitespace-nowrap shrink-0"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
-                  className="px-4 py-2 text-sm font-semibold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-lg shadow-sm shadow-cyan-500/20 transition"
+                  className="px-4 py-2 rounded-lg text-[13px] font-semibold text-[#17251F] bg-[#B5C99A] hover:bg-[#C6D8AE] transition-colors whitespace-nowrap shrink-0"
+                >
+                  Get Started
+                </Link>
+              </>
+            )}
+          </div>
+
+          {/* Mobile Drawer Trigger */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="lg:hidden p-2 rounded-lg border border-[#324D3F] bg-[#263B30] text-[#E8E5D9] hover:text-white hover:border-[#B5C99A]/60 transition-colors"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Navigation Panel */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden border-t border-[#2C4437] bg-[#1C2D25] px-4 py-4 space-y-1.5 animate-fade-in">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.path);
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  active
+                    ? 'bg-[#263B30] text-[#B5C99A] border border-[#B5C99A]/40'
+                    : 'text-[#E8E5D9] hover:bg-[#263B30]/70 hover:text-white border border-transparent'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+
+          <div className="pt-3 mt-3 border-t border-[#2C4437]">
+            {user ? (
+              <div className="space-y-2">
+                <Link
+                  to="/profile"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-[#17251F] border border-[#324D3F] text-sm text-[#E8E5D9]"
+                >
+                  <UserIcon className="w-4 h-4 text-[#B5C99A]" />
+                  <div className="min-w-0">
+                    <div className="font-medium truncate">{user.displayName}</div>
+                    <div className="text-xs text-[#A4B4A7] font-mono truncate">{user.email}</div>
+                  </div>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-[#C26962]/45 bg-[#3A201E] text-[#F2B5AE] text-sm font-medium"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2.5">
+                <Link
+                  to="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-center py-2.5 rounded-lg border border-[#3C5949] bg-[#17251F] text-sm font-medium text-[#E8E5D9] hover:text-white"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  to="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-center py-2.5 rounded-lg bg-[#B5C99A] text-[#17251F] text-sm font-semibold hover:bg-[#C6D8AE]"
                 >
                   Get Started
                 </Link>
               </div>
             )}
           </div>
-
-          {/* Mobile Menu Toggle */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
-            aria-label="Toggle navigation menu"
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
         </div>
-
-        {/* Mobile Dropdown Menu */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden bg-[#0d1424] border-b border-slate-800 px-4 pt-3 pb-6 space-y-2 animate-fade-in">
-            {navLinks.map((link) => {
-              if (link.authRequired && !isAuthenticated) return null;
-              const Icon = link.icon;
-              const active = isActive(link.path);
-              return (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium ${
-                    active
-                      ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800'
-                  }`}
-                >
-                  <Icon className="w-5 h-5 text-cyan-400" />
-                  <span>{link.label}</span>
-                </Link>
-              );
-            })}
-
-            <div className="pt-4 mt-2 border-t border-slate-800 flex flex-col gap-2">
-              {isAuthenticated && user ? (
-                <>
-                  <Link
-                    to="/profile"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-3 px-3 py-2 text-sm text-slate-300 hover:text-white"
-                  >
-                    <User className="w-4 h-4 text-cyan-400" />
-                    <span>Profile & Settings ({user.displayName})</span>
-                  </Link>
-                  <button
-                    onClick={handleLogout}
-                    className="flex items-center gap-3 px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 rounded-lg text-left"
-                  >
-                    <LogOut className="w-4 h-4" />
-                    <span>Sign Out</span>
-                  </button>
-                </>
-              ) : (
-                <div className="grid grid-cols-2 gap-2 pt-2">
-                  <Link
-                    to="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-center px-4 py-2 text-sm font-medium text-slate-300 bg-slate-800 rounded-lg"
-                  >
-                    Sign In
-                  </Link>
-                  <Link
-                    to="/register"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-center px-4 py-2 text-sm font-semibold text-slate-950 bg-cyan-400 rounded-lg"
-                  >
-                    Register
-                  </Link>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </header>
-    </>
+      )}
+    </header>
   );
 };

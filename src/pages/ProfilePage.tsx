@@ -5,17 +5,14 @@ import { api } from '../services/api.ts';
 import { ConfirmModal } from '../components/ConfirmModal.tsx';
 import {
   User,
-  Mail,
   Lock,
-  ShieldCheck,
   AlertCircle,
-  Calendar,
   Save,
   Trash2,
   LogOut,
   Activity,
   CheckCircle2,
-  RefreshCw
+  RefreshCw,
 } from 'lucide-react';
 
 export const ProfilePage: React.FC = () => {
@@ -62,7 +59,7 @@ export const ProfilePage: React.FC = () => {
       await api.updateProfile({
         displayName,
         currentPassword: currentPassword || undefined,
-        newPassword: newPassword || undefined
+        newPassword: newPassword || undefined,
       });
       setSuccessMsg('Profile updated successfully.');
       setCurrentPassword('');
@@ -103,113 +100,106 @@ export const ProfilePage: React.FC = () => {
   if (loading && !displayName) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-3">
-        <RefreshCw className="w-8 h-8 text-cyan-400 animate-spin mx-auto" />
-        <p className="text-xs font-mono text-slate-400">Loading user profile telemetry...</p>
+        <RefreshCw className="w-7 h-7 text-[#264D32] animate-spin mx-auto" />
+        <p className="text-xs font-mono text-[#4B5B51]">Loading profile settings...</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6 animate-fade-in">
+      <section className="rounded-2xl bg-[#17251F] border border-[#2C4437] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-              <User className="w-5 h-5" />
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Profile & Account Settings
-            </h1>
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-[#B5C99A]">
+            <User className="w-4 h-4" />
+            <span>Account Security & Audit</span>
           </div>
-          <p className="text-sm text-slate-400">
-            Manage your credentials, verify security posture, and audit authenticated sessions.
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#FCFBF8] tracking-tight">
+            Profile & Account Settings
+          </h1>
+          <p className="text-sm text-[#D5D8CE]">
+            Manage your analyst credentials, verify email posture, and review authenticated session events.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={() => {
             logout();
             navigate('/');
           }}
-          className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-[#FCFBF8] bg-[#21342A] hover:bg-[#2A4235] border border-[#3B5748] transition-colors self-start sm:self-center"
         >
-          <LogOut className="w-3.5 h-3.5 text-red-400" />
+          <LogOut className="w-3.5 h-3.5 text-[#E68A84]" />
           <span>Sign Out</span>
         </button>
-      </div>
+      </section>
 
-      {/* Status Messages */}
       {successMsg && (
-        <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
+        <div className="p-4 rounded-xl bg-[#EFF4E8] border border-[#C8D8B8] text-[#264D32] text-xs font-medium flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{successMsg}</span>
         </div>
       )}
 
       {errorMsg && (
-        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+        <div className="p-4 rounded-xl bg-[#FBEEEC] border border-[#DFAAA4] text-[#9E2F2A] text-xs font-medium flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0 text-[#B4433B]" />
           <span>{errorMsg}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left Column: Account Summary Card */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Summary */}
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-[#0f172a] border border-slate-800 space-y-4">
+          <div className="p-6 rounded-2xl bg-[#FCFBF8] border border-[#DDD8C8] space-y-4 shadow-xs">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xl font-bold font-mono">
+              <div className="w-12 h-12 rounded-xl bg-[#17251F] text-[#B5C99A] flex items-center justify-center text-lg font-bold font-mono">
                 {user?.displayName.charAt(0).toUpperCase()}
               </div>
-              <div>
-                <h3 className="text-base font-bold text-white leading-tight">{user?.displayName}</h3>
-                <span className="text-xs text-slate-400 font-mono">{user?.email}</span>
+              <div className="min-w-0">
+                <h2 className="text-base font-bold text-[#17251F] truncate">{user?.displayName}</h2>
+                <span className="text-xs text-[#66756C] font-mono truncate block">{user?.email}</span>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-800 space-y-2.5 text-xs text-slate-300">
+            <div className="pt-3 border-t border-[#E5E1D5] space-y-2.5 text-xs text-[#35453C]">
               <div className="flex items-center justify-between">
-                <span className="text-slate-400">Email Verification:</span>
+                <span className="text-[#66756C]">Email Verification</span>
                 {user?.emailVerified ? (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#EFF4E8] text-[#264D32] border border-[#C8D8B8]">
                     VERIFIED
                   </span>
                 ) : (
                   <button
+                    type="button"
                     onClick={handleVerifyEmail}
                     disabled={verifyingEmail}
-                    className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition cursor-pointer"
+                    className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#FBF3E5] text-[#8E5A16] border border-[#E8CA9B] hover:bg-[#F5E7CE] transition-colors"
                   >
-                    {verifyingEmail ? 'Verifying...' : 'Verify Email (1-Click)'}
+                    {verifyingEmail ? 'Verifying...' : 'Verify Email'}
                   </button>
                 )}
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-slate-400">Account Created:</span>
-                <span className="font-mono text-slate-200">
+                <span className="text-[#66756C]">Account Created</span>
+                <span className="font-mono font-semibold text-[#17251F]">
                   {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}
                 </span>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="text-slate-400">Database Engine:</span>
-                <span className="font-mono text-cyan-400">SQLite ACID (WAL)</span>
               </div>
             </div>
           </div>
 
-          {/* Destructive Zone */}
-          <div className="p-6 rounded-2xl bg-[#0f172a] border border-red-500/20 space-y-3">
-            <h4 className="text-sm font-bold text-red-400">Danger Zone</h4>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Permanently delete your PhishShield account, authentication credentials, and all recorded scan history.
+          <div className="p-6 rounded-2xl bg-[#FCFBF8] border border-[#DFAAA4] space-y-3 shadow-xs">
+            <h3 className="text-sm font-bold text-[#9E2F2A]">Danger Zone</h3>
+            <p className="text-xs text-[#4B5B51] leading-relaxed">
+              Permanently delete your PhishShield account, credentials, and all recorded scan history.
             </p>
             <button
               type="button"
               onClick={() => setDeleteModalOpen(true)}
-              className="w-full py-2 px-3 rounded-xl text-xs font-semibold text-red-400 hover:text-white bg-red-500/10 hover:bg-red-600 transition flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 px-3 rounded-lg text-xs font-semibold text-[#9E2F2A] hover:text-[#FCFBF8] bg-[#FBEEEC] hover:bg-[#B4433B] border border-[#DFAAA4] transition-colors flex items-center justify-center gap-1.5"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete My Account</span>
@@ -217,17 +207,17 @@ export const ProfilePage: React.FC = () => {
           </div>
         </div>
 
-        {/* Right Column: Update Profile & Change Password Form */}
+        {/* Right Forms + Audit Log */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="p-6 rounded-2xl bg-[#0f172a] border border-slate-800 space-y-6">
-            <h3 className="text-base font-bold font-mono text-white flex items-center gap-2">
-              <Lock className="w-4 h-4 text-cyan-400" />
+          <div className="p-6 rounded-2xl bg-[#FCFBF8] border border-[#DDD8C8] space-y-5 shadow-xs">
+            <h2 className="text-base font-bold text-[#17251F] flex items-center gap-2">
+              <Lock className="w-4 h-4 text-[#264D32]" />
               <span>Update Credentials & Profile</span>
-            </h3>
+            </h2>
 
             <form onSubmit={handleUpdateProfile} className="space-y-4">
               <div className="space-y-1">
-                <label className="block text-xs font-mono uppercase tracking-wider text-slate-300">
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#4B5B51] font-semibold">
                   Display Name
                 </label>
                 <input
@@ -235,18 +225,18 @@ export const ProfilePage: React.FC = () => {
                   required
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full px-4 py-2 rounded-xl bg-black/50 border border-slate-700 focus:border-cyan-400 text-slate-100 text-sm placeholder:text-slate-500 focus:outline-none transition"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#D4CFC0] focus:border-[#263B30] text-[#17251F] text-sm focus:outline-none transition-colors"
                 />
               </div>
 
-              <div className="pt-4 border-t border-slate-800 space-y-3">
-                <span className="text-xs font-mono uppercase text-slate-400 block font-bold">
+              <div className="pt-4 border-t border-[#E5E1D5] space-y-3">
+                <span className="text-xs font-mono uppercase text-[#4B5B51] font-semibold block">
                   Change Password (Leave blank to keep existing)
                 </span>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="block text-xs font-mono uppercase text-slate-400">
+                    <label className="block text-xs font-mono uppercase text-[#66756C]">
                       Current Password
                     </label>
                     <input
@@ -254,12 +244,12 @@ export const ProfilePage: React.FC = () => {
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
                       placeholder="Required only to set new password"
-                      className="w-full px-4 py-2 rounded-xl bg-black/50 border border-slate-700 focus:border-cyan-400 text-slate-100 text-sm font-mono placeholder:text-slate-500 focus:outline-none transition"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#D4CFC0] focus:border-[#263B30] text-[#17251F] text-sm font-mono placeholder:text-[#7E8C83] focus:outline-none transition-colors"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-mono uppercase text-slate-400">
+                    <label className="block text-xs font-mono uppercase text-[#66756C]">
                       New Password
                     </label>
                     <input
@@ -267,17 +257,17 @@ export const ProfilePage: React.FC = () => {
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="Min 8 chars, uppercase & numbers"
-                      className="w-full px-4 py-2 rounded-xl bg-black/50 border border-slate-700 focus:border-cyan-400 text-slate-100 text-sm font-mono placeholder:text-slate-500 focus:outline-none transition"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#D4CFC0] focus:border-[#263B30] text-[#17251F] text-sm font-mono placeholder:text-[#7E8C83] focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="flex justify-end pt-3">
+              <div className="flex justify-end pt-2">
                 <button
                   type="submit"
                   disabled={updating}
-                  className="px-6 py-2.5 rounded-xl font-semibold text-slate-950 bg-cyan-400 hover:bg-cyan-300 transition text-xs flex items-center gap-2 shadow-sm shadow-cyan-500/20 disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-lg font-semibold text-[#FCFBF8] bg-[#17251F] hover:bg-[#263B30] transition-colors text-xs inline-flex items-center gap-2 disabled:opacity-50"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>{updating ? 'Saving Changes...' : 'Save Profile Changes'}</span>
@@ -286,35 +276,30 @@ export const ProfilePage: React.FC = () => {
             </form>
           </div>
 
-          {/* Security Audit Event Log */}
-          <div className="p-6 rounded-2xl bg-[#0f172a] border border-slate-800 space-y-4">
+          <div className="p-6 rounded-2xl bg-[#FCFBF8] border border-[#DDD8C8] space-y-4 shadow-xs">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-white flex items-center gap-2">
-                <Activity className="w-4 h-4 text-cyan-400" />
+              <h2 className="text-sm font-bold uppercase tracking-wider text-[#17251F] flex items-center gap-2">
+                <Activity className="w-4 h-4 text-[#264D32]" />
                 <span>Security Audit Event Log</span>
-              </h3>
-              <span className="text-xs text-slate-400">Last 10 Account Events</span>
+              </h2>
+              <span className="text-xs font-mono text-[#66756C]">Last 10 events</span>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate-300">
-                <thead className="bg-slate-900/80 text-[10px] font-mono uppercase text-slate-400 border-b border-slate-800">
+              <table className="w-full text-left text-xs text-[#35453C]">
+                <thead className="bg-[#F2EFE6] text-[10px] font-mono uppercase text-[#4B5B51] border-b border-[#E5E1D5]">
                   <tr>
-                    <th className="px-3 py-2">Event Action</th>
-                    <th className="px-3 py-2">Source IP</th>
-                    <th className="px-3 py-2 text-right">Timestamp</th>
+                    <th className="px-3 py-2.5">Event Action</th>
+                    <th className="px-3 py-2.5">Source IP</th>
+                    <th className="px-3 py-2.5 text-right">Timestamp</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80 font-mono">
+                <tbody className="divide-y divide-[#ECE8DD] font-mono">
                   {auditLog.map((event) => (
-                    <tr key={event.id} className="hover:bg-slate-800/30">
-                      <td className="px-3 py-2.5 font-semibold text-cyan-300">
-                        {event.event_type}
-                      </td>
-                      <td className="px-3 py-2.5 text-slate-400">
-                        {event.ip_address || '127.0.0.1'}
-                      </td>
-                      <td className="px-3 py-2.5 text-slate-400 text-right whitespace-nowrap">
+                    <tr key={event.id} className="hover:bg-[#F5F3EC]/80">
+                      <td className="px-3 py-2.5 font-semibold text-[#264D32]">{event.event_type}</td>
+                      <td className="px-3 py-2.5 text-[#4B5B51]">{event.ip_address || '127.0.0.1'}</td>
+                      <td className="px-3 py-2.5 text-[#4B5B51] text-right whitespace-nowrap">
                         {new Date(event.timestamp).toLocaleString()}
                       </td>
                     </tr>
@@ -326,7 +311,6 @@ export const ProfilePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Delete Confirmation Modal */}
       <ConfirmModal
         isOpen={deleteModalOpen}
         title="Permanently Delete Account"
